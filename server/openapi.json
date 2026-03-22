@@ -1,0 +1,262 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SalarySlip API",
+    "version": "1.0.0",
+    "description": "REST API for the payslip generator."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4890"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/employees": {
+      "get": {
+        "summary": "List employees",
+        "responses": {
+          "200": {
+            "description": "Employee list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Employee" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create or update employee",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EmployeeCreate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/payslips": {
+      "get": {
+        "summary": "List payslips",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payslip list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PayslipSummary" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create payslip",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PayslipCreate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/api/payslips/{id}": {
+      "get": {
+        "summary": "Get payslip",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payslip",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Payslip" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Company": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "address": { "type": "string" },
+          "city": { "type": "string" },
+          "country": { "type": "string" }
+        }
+      },
+      "EmployeeDetails": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "employeeId": { "type": "string" },
+          "payPeriod": { "type": "string" },
+          "paidDays": { "type": "string" },
+          "lossOfPayDays": { "type": "string" },
+          "payDate": { "type": "string" },
+          "customFields": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "Employee": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "employeeId": { "type": "string" },
+          "name": { "type": "string" },
+          "details": { "type": "object" },
+          "updatedAt": { "type": "string" }
+        }
+      },
+      "EmployeeCreate": {
+        "type": "object",
+        "required": ["employeeId", "name"],
+        "properties": {
+          "employeeId": { "type": "string" },
+          "name": { "type": "string" },
+          "details": { "type": "object" }
+        }
+      },
+      "SalaryItem": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "amount": { "type": "string" }
+        }
+      },
+      "PayslipTotals": {
+        "type": "object",
+        "properties": {
+          "grossEarnings": { "type": "number" },
+          "totalDeductions": { "type": "number" },
+          "netPay": { "type": "number" },
+          "amountInWords": { "type": "string" }
+        }
+      },
+      "PayslipSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "employeeId": { "type": "string" },
+          "month": { "type": "string" },
+          "totals": { "$ref": "#/components/schemas/PayslipTotals" },
+          "createdAt": { "type": "string" }
+        }
+      },
+      "Payslip": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "employeeId": { "type": "string" },
+          "month": { "type": "string" },
+          "company": { "$ref": "#/components/schemas/Company" },
+          "employee": { "$ref": "#/components/schemas/EmployeeDetails" },
+          "earnings": { "type": "array", "items": { "$ref": "#/components/schemas/SalaryItem" } },
+          "deductions": { "type": "array", "items": { "$ref": "#/components/schemas/SalaryItem" } },
+          "totals": { "$ref": "#/components/schemas/PayslipTotals" },
+          "logoDataUrl": { "type": "string" },
+          "createdAt": { "type": "string" }
+        }
+      },
+      "PayslipCreate": {
+        "type": "object",
+        "required": ["employeeId", "month", "employee"],
+        "properties": {
+          "employeeId": { "type": "string" },
+          "month": { "type": "string" },
+          "company": { "$ref": "#/components/schemas/Company" },
+          "employee": { "$ref": "#/components/schemas/EmployeeDetails" },
+          "earnings": { "type": "array", "items": { "$ref": "#/components/schemas/SalaryItem" } },
+          "deductions": { "type": "array", "items": { "$ref": "#/components/schemas/SalaryItem" } },
+          "totals": { "$ref": "#/components/schemas/PayslipTotals" },
+          "logoDataUrl": { "type": "string" }
+        }
+      }
+    }
+  }
+}

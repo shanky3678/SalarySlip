@@ -1,0 +1,21 @@
+{
+    "name":  "salaryslip",
+    "version":  "1.0.0",
+    "description":  "",
+    "main":  "index.js",
+    "scripts":  {
+                    "test":  "echo \"Error: no test specified\" \u0026\u0026 exit 1",
+                    "dev":  "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+                    "build":  "npm --prefix client run build",
+                    "start":  "node server/index.js"
+                },
+    "keywords":  [
+
+                 ],
+    "author":  "",
+    "license":  "ISC",
+    "type":  "commonjs",
+    "devDependencies":  {
+                            "concurrently":  "^9.2.1"
+                        }
+}
